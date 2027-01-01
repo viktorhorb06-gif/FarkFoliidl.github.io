@@ -1,0 +1,26 @@
+{
+  "name": "MEDIA VAULT",
+  "short_name": "MediaVault",
+  "description": "Приватная персональная медиатека: фильмы, аниме, сериалы, игры и музыка",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090914",
+  "theme_color": "#090914",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

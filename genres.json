@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "sci-fi",
+    "name_ru": "Научная фантастика",
+    "name_en": "Sci-Fi"
+  },
+  {
+    "slug": "drama",
+    "name_ru": "Драма",
+    "name_en": "Drama"
+  },
+  {
+    "slug": "thriller",
+    "name_ru": "Триллер",
+    "name_en": "Thriller"
+  },
+  {
+    "slug": "action",
+    "name_ru": "Экшен",
+    "name_en": "Action"
+  },
+  {
+    "slug": "adventure",
+    "name_ru": "Приключения",
+    "name_en": "Adventure"
+  },
+  {
+    "slug": "fantasy",
+    "name_ru": "Фэнтези",
+    "name_en": "Fantasy"
+  },
+  {
+    "slug": "mystery",
+    "name_ru": "Детектив / Мистика",
+    "name_en": "Mystery"
+  },
+  {
+    "slug": "crime",
+    "name_ru": "Криминал",
+    "name_en": "Crime"
+  },
+  {
+    "slug": "comedy",
+    "name_ru": "Комедия",
+    "name_en": "Comedy"
+  },
+  {
+    "slug": "horror",
+    "name_ru": "Хоррор",
+    "name_en": "Horror"
+  },
+  {
+    "slug": "romance",
+    "name_ru": "Романтика",
+    "name_en": "Romance"
+  },
+  {
+    "slug": "cyberpunk",
+    "name_ru": "Киберпанк",
+    "name_en": "Cyberpunk"
+  },
+  {
+    "slug": "rpg",
+    "name_ru": "RPG",
+    "name_en": "RPG"
+  },
+  {
+    "slug": "indie",
+    "name_ru": "Инди",
+    "name_en": "Indie"
+  },
+  {
+    "slug": "strategy",
+    "name_ru": "Стратегия",
+    "name_en": "Strategy"
+  },
+  {
+    "slug": "shooter",
+    "name_ru": "Шутер",
+    "name_en": "Shooter"
+  },
+  {
+    "slug": "slice-of-life",
+    "name_ru": "Повседневность",
+    "name_en": "Slice of Life"
+  },
+  {
+    "slug": "documentary",
+    "name_ru": "Документальное",
+    "name_en": "Documentary"
+  },
+  {
+    "slug": "electronic",
+    "name_ru": "Электроника",
+    "name_en": "Electronic"
+  },
+  {
+    "slug": "hip-hop",
+    "name_ru": "Хип-хоп / Рэп",
+    "name_en": "Hip-Hop"
+  },
+  {
+    "slug": "rock",
+    "name_ru": "Рок",
+    "name_en": "Rock"
+  },
+  {
+    "slug": "soundtrack",
+    "name_ru": "Саундтрек / OST",
+    "name_en": "Soundtrack"
+  },
+  {
+    "slug": "pop",
+    "name_ru": "Поп",
+    "name_en": "Pop"
+  },
+  {
+    "slug": "alternative",
+    "name_ru": "Альтернатива",
+    "name_en": "Alternative"
+  }
+]

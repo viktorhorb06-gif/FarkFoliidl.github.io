@@ -1,0 +1,122 @@
+[
+  {
+    "code": "first_entry",
+    "title": "Первый экспонат",
+    "description": "Добавить первую запись в медиатеку",
+    "category": "general",
+    "tier": "bronze",
+    "xp": 50,
+    "target": 1,
+    "metric": "total_items"
+  },
+  {
+    "code": "all_five",
+    "title": "Полный спектр",
+    "description": "Иметь минимум по одной записи во всех 5 категориях",
+    "category": "general",
+    "tier": "gold",
+    "xp": 250,
+    "target": 5,
+    "metric": "categories_used"
+  },
+  {
+    "code": "vault_25",
+    "title": "Личная коллекция",
+    "description": "Собрать 25 произведений в хранилище",
+    "category": "general",
+    "tier": "silver",
+    "xp": 150,
+    "target": 25,
+    "metric": "total_items"
+  },
+  {
+    "code": "first_perfect",
+    "title": "Абсолютный шедевр",
+    "description": "Поставить оценку 10.0 хотя бы одному произведению",
+    "category": "general",
+    "tier": "bronze",
+    "xp": 75,
+    "target": 1,
+    "metric": "rating_10"
+  },
+  {
+    "code": "half_step_critic",
+    "title": "Точный критик",
+    "description": "Использовать дробную оценку с шагом 0.5 (например, 8.5)",
+    "category": "general",
+    "tier": "bronze",
+    "xp": 60,
+    "target": 1,
+    "metric": "half_ratings"
+  },
+  {
+    "code": "movies_10",
+    "title": "Киноман",
+    "description": "Завершить просмотр 10 фильмов",
+    "category": "movies",
+    "tier": "silver",
+    "xp": 150,
+    "target": 10,
+    "metric": "movies_completed"
+  },
+  {
+    "code": "anime_100_ep",
+    "title": "Марафон эпизодов",
+    "description": "Отметить 100 просмотренных серий (аниме и сериалы)",
+    "category": "anime",
+    "tier": "silver",
+    "xp": 200,
+    "target": 100,
+    "metric": "episodes_watched"
+  },
+  {
+    "code": "games_50h",
+    "title": "50 часов в мирах",
+    "description": "Зафиксировать 50 часов игрового времени",
+    "category": "games",
+    "tier": "silver",
+    "xp": 180,
+    "target": 3000,
+    "metric": "game_minutes"
+  },
+  {
+    "code": "music_10",
+    "title": "Меломан",
+    "description": "Сохранить 10 треков или альбомов",
+    "category": "music",
+    "tier": "bronze",
+    "xp": 100,
+    "target": 10,
+    "metric": "music_items"
+  },
+  {
+    "code": "reviewer",
+    "title": "Автор рецензий",
+    "description": "Написать 5 личных заметок или рецензий",
+    "category": "general",
+    "tier": "bronze",
+    "xp": 100,
+    "target": 5,
+    "metric": "notes_count"
+  },
+  {
+    "code": "curator",
+    "title": "Куратор",
+    "description": "Создать 3 пользовательские коллекции",
+    "category": "general",
+    "tier": "silver",
+    "xp": 120,
+    "target": 3,
+    "metric": "collections_count"
+  },
+  {
+    "code": "backup_hero",
+    "title": "Архивариус",
+    "description": "Сделать хотя бы один экспорт JSON-бэкапа",
+    "category": "general",
+    "tier": "bronze",
+    "xp": 80,
+    "target": 1,
+    "metric": "backups_count"
+  }
+]

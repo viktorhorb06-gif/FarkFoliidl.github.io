@@ -1,0 +1,52 @@
+[
+  {
+    "slug": "epic",
+    "name_ru": "Эпично и масштабно",
+    "accent": "#8B5CF6"
+  },
+  {
+    "slug": "cozy",
+    "name_ru": "Уютно и спокойно",
+    "accent": "#10B981"
+  },
+  {
+    "slug": "tense",
+    "name_ru": "Напряжённо",
+    "accent": "#EF4444"
+  },
+  {
+    "slug": "mind-bending",
+    "name_ru": "На подумать",
+    "accent": "#3B82F6"
+  },
+  {
+    "slug": "nostalgic",
+    "name_ru": "Ностальгия",
+    "accent": "#F59E0B"
+  },
+  {
+    "slug": "adrenaline",
+    "name_ru": "Драйв и адреналин",
+    "accent": "#EC4899"
+  },
+  {
+    "slug": "emotional",
+    "name_ru": "Эмоционально",
+    "accent": "#A78BFA"
+  },
+  {
+    "slug": "light",
+    "name_ru": "Легко и смешно",
+    "accent": "#38BDF8"
+  },
+  {
+    "slug": "dark",
+    "name_ru": "Мрачно и атмосферно",
+    "accent": "#6366F1"
+  },
+  {
+    "slug": "focus",
+    "name_ru": "Фон для дел",
+    "accent": "#14B8A6"
+  }
+]
