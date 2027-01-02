@@ -1,0 +1,398 @@
+/* MEDIA VAULT — Keyless Client-Side API Adapters
+   AniList (Anime), TVmaze (Series), CheapShark (PC Games),
+   Wikipedia (Movies), iTunes Music (Music) — no API keys required. */
+(function () {
+  window.MV = window.MV || {};
+
+  function getKeys() { return { tmdb: '', rawg: '' }; }
+  function saveKeys() {}
+  function clearKeys() {}
+
+  async function fetchWithTimeout(url, options, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms || 6500);
+    try {
+      const res = await fetch(url, { ...(options || {}), signal: ctrl.signal });
+      clearTimeout(timer);
+      return res;
+    } catch (err) {
+      clearTimeout(timer);
+      throw err;
+    }
+  }
+
+  /* 1. AniList GraphQL (Anime — keyless) */
+  async function searchAniList(query) {
+    const gql = `query ($search: String) {
+      Page(page: 1, perPage: 10) {
+        media(search: $search, type: ANIME, sort: POPULARITY_DESC) {
+          id
+          idMal
+          format
+          status
+          episodes
+          duration
+          averageScore
+          seasonYear
+          title { romaji english native }
+          description(asHtml: false)
+          genres
+          coverImage { large medium }
+          bannerImage
+          studios(isMain: true) { nodes { name } }
+          nextAiringEpisode { episode airingAt }
+        }
+      }
+    }`;
+    const res = await fetchWithTimeout('https://graphql.anilist.co', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ query: gql, variables: { search: query } })
+    }, 7000);
+    if (!res.ok) throw new Error('AniList HTTP ' + res.status);
+    const json = await res.json();
+    const list = (json.data && json.data.Page && json.data.Page.media) || [];
+    return list.map(m => {
+      const cleanDesc = String(m.description || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      return {
+        external_provider: 'anilist',
+        external_id: String(m.id),
+        type: 'anime',
+        title: (m.title && (m.title.english || m.title.romaji || m.title.native)) || 'Без названия',
+        original_title: (m.title && (m.title.native || m.title.romaji)) || '',
+        release_year: m.seasonYear || null,
+        runtime_minutes: m.duration || 24,
+        format: m.format || 'TV',
+        airing_status: m.status || '',
+        progress_total: m.episodes || null,
+        genres: m.genres || [],
+        creators: (m.studios && m.studios.nodes || []).map(n => n.name),
+        description: cleanDesc,
+        poster_url: (m.coverImage && (m.coverImage.large || m.coverImage.medium)) || '',
+        backdrop_url: m.bannerImage || '',
+        external_rating: m.averageScore ? Math.round((m.averageScore / 10) * 10) / 10 : null,
+        external_rating_source: 'AniList',
+        next_airing_at: m.nextAiringEpisode && m.nextAiringEpisode.airingAt
+          ? new Date(m.nextAiringEpisode.airingAt * 1000).toISOString().slice(0, 10)
+          : null,
+        next_episode_number: m.nextAiringEpisode ? m.nextAiringEpisode.episode : null
+      };
+    });
+  }
+
+  /* 2. CheapShark API (PC Games — keyless) */
+  async function searchCheapShark(query) {
+    const url = 'https://www.cheapshark.com/api/1.0/games?title=' +
+      encodeURIComponent(query) + '&limit=10';
+    const res = await fetchWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 7000);
+    if (!res.ok) throw new Error('CheapShark HTTP ' + res.status);
+    const list = await res.json();
+    return (Array.isArray(list) ? list : []).map(g => ({
+      external_provider: 'cheapshark',
+      external_id: String(g.gameID),
+      type: 'game',
+      title: g.external || 'Без названия',
+      original_title: g.external || '',
+      release_year: null,
+      release_date: null,
+      genres: [],
+      platforms: ['PC'],
+      description: g.cheapest ? 'Мин. цена (CheapShark): $' + g.cheapest : '',
+      poster_url: g.thumb || '',
+      backdrop_url: g.steamAppID
+        ? 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + g.steamAppID + '/header.jpg'
+        : (g.thumb || ''),
+      external_rating: null,
+      external_rating_source: 'CheapShark',
+      progress_total: null
+    }));
+  }
+
+  /* 3. TVmaze API (Series & TV Shows — keyless) */
+  async function searchTVmaze(query) {
+    const url = 'https://api.tvmaze.com/search/shows?q=' + encodeURIComponent(query);
+    const res = await fetchWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 7000);
+    if (!res.ok) throw new Error('TVmaze HTTP ' + res.status);
+    const list = await res.json();
+    return (Array.isArray(list) ? list : []).slice(0, 10).map(entry => {
+      const s = entry.show || {};
+      const cleanDesc = String(s.summary || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      return {
+        external_provider: 'tvmaze',
+        external_id: String(s.id),
+        type: 'series',
+        title: s.name || 'Без названия',
+        original_title: s.name || '',
+        release_year: s.premiered ? Number(s.premiered.slice(0, 4)) : null,
+        release_date: s.premiered || null,
+        runtime_minutes: s.averageRuntime || s.runtime || null,
+        airing_status: s.status || '',
+        genres: s.genres || [],
+        description: cleanDesc,
+        poster_url: (s.image && (s.image.medium || s.image.original)) || '',
+        backdrop_url: (s.image && s.image.original) || '',
+        external_rating: s.rating && s.rating.average ? Math.round(s.rating.average * 10) / 10 : null,
+        external_rating_source: 'TVmaze'
+      };
+    });
+  }
+
+  /* 4. Wikipedia API (Movies — keyless, CORS-friendly with origin=*, RU + EN) */
+  async function searchWikipediaMovies(query) {
+    const fetchWiki = async (lang, term) => {
+      const url = 'https://' + lang + '.wikipedia.org/w/api.php?' +
+        'action=query&generator=search&gsrnamespace=0&gsrlimit=12' +
+        '&gsrsearch=' + encodeURIComponent(term) +
+        '&prop=pageimages|extracts|description' +
+        '&pithumbsize=500&exintro=1&explaintext=1&exsentences=4' +
+        '&format=json&origin=*';
+      const res = await fetchWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 8000);
+      if (!res.ok) throw new Error('Wikipedia (' + lang.toUpperCase() + ') HTTP ' + res.status);
+      const json = await res.json();
+      const pagesObj = (json.query && json.query.pages) || {};
+      return Object.values(pagesObj).sort((a, b) => (a.index || 99) - (b.index || 99));
+    };
+
+    const hasCyrillic = /[а-яё]/i.test(query);
+    const hasFilmWord = /(фильм|кино|film|movie)/i.test(query);
+    const attempts = hasCyrillic
+      ? [
+          { lang: 'ru', term: hasFilmWord ? query : query + ' фильм' },
+          { lang: 'ru', term: query },
+          { lang: 'en', term: hasFilmWord ? query : query + ' film' }
+        ]
+      : [
+          { lang: 'en', term: hasFilmWord ? query : query + ' film' },
+          { lang: 'ru', term: hasFilmWord ? query : query + ' фильм' },
+          { lang: 'en', term: query }
+        ];
+
+    let pages = [];
+    let usedLang = hasCyrillic ? 'ru' : 'en';
+    let lastError = null;
+
+    for (const a of attempts) {
+      try {
+        const res = await fetchWiki(a.lang, a.term);
+        if (res.length) {
+          pages = res;
+          usedLang = a.lang;
+          break;
+        }
+      } catch (err) {
+        lastError = err;
+      }
+    }
+
+    if (!pages.length && lastError) {
+      throw lastError;
+    }
+
+    return pages.slice(0, 12).map(p => {
+      const rawTitle = String(p.title || 'Без названия');
+      const cleanTitle = rawTitle.replace(/\s*\([^)]*(?:фильм|film|movie)[^)]*\)\s*/i, '').trim() || rawTitle;
+      const descText = String(p.extract || p.description || '').replace(/\s+/g, ' ').trim();
+      const yearSource = (p.description || '') + ' ' + rawTitle + ' ' + descText;
+      const yearMatch = yearSource.match(/\b(19\d{2}|20\d{2})\b/);
+      const releaseYear = yearMatch ? Number(yearMatch[1]) : null;
+      const cover = (p.thumbnail && p.thumbnail.source) || '';
+
+      return {
+        external_provider: 'wikipedia',
+        external_id: usedLang + ':' + String(p.pageid || ''),
+        type: 'movie',
+        title: cleanTitle,
+        original_title: rawTitle,
+        release_year: releaseYear,
+        release_date: null,
+        runtime_minutes: null,
+        genres: [],
+        creators: [],
+        description: descText,
+        poster_url: cover,
+        backdrop_url: cover,
+        external_rating: null,
+        external_rating_source: usedLang === 'ru' ? 'Wikipedia (RU)' : 'Wikipedia (EN)'
+      };
+    });
+  }
+
+  /* 5. iTunes Search API (Music: tracks & albums — keyless, with 30s previewUrl) */
+  async function searchITunes(query) {
+    const url = 'https://itunes.apple.com/search?term=' +
+      encodeURIComponent(query) + '&media=music&entity=song,album&limit=12';
+    const res = await fetchWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 7000);
+    if (!res.ok) throw new Error('iTunes HTTP ' + res.status);
+    const json = await res.json();
+    const list = Array.isArray(json.results) ? json.results : [];
+    return list.map(item => {
+      const isAlbum = item.wrapperType === 'collection' || item.collectionType === 'Album';
+      const cover = (item.artworkUrl100 || '').replace('100x100bb', '600x600bb');
+      const title = (isAlbum ? item.collectionName : item.trackName) || item.collectionName || 'Без названия';
+      const releaseDate = item.releaseDate ? String(item.releaseDate).slice(0, 10) : null;
+      const descParts = [];
+      if (!isAlbum && item.collectionName) descParts.push('Альбом: ' + item.collectionName);
+      if (isAlbum && item.trackCount) descParts.push('Треков: ' + item.trackCount);
+      if (item.primaryGenreName) descParts.push('Жанр: ' + item.primaryGenreName);
+      return {
+        external_provider: 'itunes',
+        external_id: String(isAlbum ? (item.collectionId || '') : (item.trackId || item.collectionId || '')),
+        type: isAlbum ? 'album' : 'track',
+        title,
+        original_title: title,
+        release_year: releaseDate ? Number(releaseDate.slice(0, 4)) : null,
+        release_date: releaseDate,
+        runtime_minutes: item.trackTimeMillis ? Math.max(1, Math.round(item.trackTimeMillis / 60000)) : null,
+        genres: item.primaryGenreName ? [item.primaryGenreName] : [],
+        creators: item.artistName ? [item.artistName] : [],
+        description: descParts.join(' · '),
+        poster_url: cover,
+        backdrop_url: cover,
+        preview_url: isAlbum ? '' : (item.previewUrl || ''),
+        external_rating: null,
+        external_rating_source: 'iTunes Музыка',
+        progress_total: isAlbum ? (item.trackCount || null) : null
+      };
+    });
+  }
+
+  /* 5b. iTunes Album Lookup (tracklist + 30s preview URLs for saved albums) */
+  async function fetchAlbumTracks(collectionId) {
+    const id = String(collectionId || '').trim();
+    if (!id) return [];
+    const url = 'https://itunes.apple.com/lookup?id=' + encodeURIComponent(id) + '&entity=song&limit=100';
+    const res = await fetchWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 7000);
+    if (!res.ok) throw new Error('iTunes Lookup HTTP ' + res.status);
+    const json = await res.json();
+    const list = Array.isArray(json.results) ? json.results : [];
+    return list
+      .filter(x => x.wrapperType === 'track' && x.kind === 'song')
+      .map(t => ({
+        trackId: String(t.trackId || ''),
+        trackNumber: t.trackNumber || null,
+        title: t.trackName || 'Без названия',
+        artist: t.artistName || '',
+        durationMs: t.trackTimeMillis || 0,
+        previewUrl: t.previewUrl || ''
+      }));
+  }
+
+  async function searchExternal(query, provider) {
+    const q = String(query || '').trim();
+    if (!q) return { results: [], statuses: {} };
+    const targets = provider && provider !== 'all'
+      ? [provider]
+      : ['wikipedia', 'anilist', 'tvmaze', 'cheapshark', 'itunes'];
+    const map = {
+      wikipedia: searchWikipediaMovies,
+      itunes_movies: searchWikipediaMovies,
+      anilist: searchAniList,
+      tvmaze: searchTVmaze,
+      cheapshark: searchCheapShark,
+      itunes: searchITunes
+    };
+    const settled = await Promise.allSettled(targets.map(p => map[p](q)));
+    const results = [];
+    const statuses = {};
+    targets.forEach((p, idx) => {
+      const s = settled[idx];
+      if (s.status === 'fulfilled') {
+        results.push(...s.value);
+        statuses[p] = { ok: true, count: s.value.length };
+      } else {
+        const msg = (s.reason && s.reason.message) || 'Ошибка сети / CORS';
+        statuses[p] = { ok: false, error: msg };
+      }
+    });
+    return { results, statuses };
+  }
+
+
+  function _normCoverText(str) {
+    return String(str || '').toLowerCase().replace(/[^a-z0-9а-яё]+/gi, ' ').trim();
+  }
+
+  function _pickBestCover(results, item) {
+    const withPoster = (Array.isArray(results) ? results : []).filter(r => r && r.poster_url);
+    if (!withPoster.length) return null;
+    const targetTitles = [_normCoverText(item.original_title), _normCoverText(item.title)].filter(Boolean);
+    const targetYear = item.release_year ? Number(item.release_year) : null;
+    const targetCreator = item.creators && item.creators.length ? _normCoverText(item.creators[0]) : '';
+
+    let best = withPoster[0];
+    let bestScore = -1;
+
+    for (const r of withPoster) {
+      let score = 0;
+      const rt = _normCoverText(r.title);
+      const ro = _normCoverText(r.original_title);
+      for (const tt of targetTitles) {
+        if (rt === tt || ro === tt) score += 10;
+        else if (tt && (rt.includes(tt) || ro.includes(tt) || tt.includes(rt))) score += 5;
+      }
+      if (targetYear && r.release_year) {
+        const diff = Math.abs(Number(r.release_year) - targetYear);
+        if (diff === 0) score += 6;
+        else if (diff === 1) score += 3;
+      }
+      if (targetCreator && (r.creators || []).some(c => _normCoverText(c).includes(targetCreator))) {
+        score += 4;
+      }
+      if (item.type === 'album' && r.type === 'album') score += 3;
+      if (item.type === 'track' && r.type === 'track') score += 3;
+      if (r.backdrop_url) score += 1;
+
+      if (score > bestScore) {
+        bestScore = score;
+        best = r;
+      }
+    }
+    return best;
+  }
+
+  async function findCoverForItem(item) {
+    if (!item || !item.title) return null;
+    const t = item.type;
+    let provider = 'wikipedia';
+    if (t === 'anime') provider = 'anilist';
+    else if (t === 'series') provider = 'tvmaze';
+    else if (t === 'game') provider = 'cheapshark';
+    else if (t === 'track' || t === 'album') provider = 'itunes';
+
+    const queries = [];
+    if (t === 'track' || t === 'album') {
+      const artist = (item.creators && item.creators[0]) ? item.creators[0].trim() : '';
+      if (artist && item.title) queries.push(artist + ' ' + item.title);
+      if (item.original_title) queries.push(item.original_title);
+      queries.push(item.title);
+    } else {
+      if (item.original_title && item.original_title !== item.title) queries.push(item.original_title);
+      queries.push(item.title);
+    }
+
+    const seen = new Set();
+    for (const rawQ of queries) {
+      const q = String(rawQ || '').trim();
+      if (!q || seen.has(q.toLowerCase())) continue;
+      seen.add(q.toLowerCase());
+      try {
+        const { results, statuses } = await searchExternal(q, provider);
+        if (statuses[provider] && statuses[provider].ok && results.length) {
+          const hit = _pickBestCover(results, item);
+          if (hit && hit.poster_url) {
+            return {
+              poster_url: hit.poster_url,
+              backdrop_url: hit.backdrop_url || hit.poster_url,
+              external_provider: hit.external_provider || provider,
+              external_id: hit.external_id || '',
+              preview_url: hit.preview_url || ''
+            };
+          }
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  MV.providers = { getKeys, saveKeys, clearKeys, searchExternal, fetchAlbumTracks, findCoverForItem };
+})();
