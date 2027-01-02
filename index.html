@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent="violet-blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090914">
+  <meta name="description" content="MEDIA VAULT — приватная персональная медиатека для фильмов, аниме, сериалов, игр и музыки">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MEDIA VAULT">
+  <title>MEDIA VAULT — Личная медиатека</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop / Tablet Sidebar -->
+    <aside class="sidebar" aria-label="Основная навигация">
+      <a href="#/" class="brand">
+        <img src="./icon.svg" alt="Логотип MEDIA VAULT" class="brand-mark">
+        <div class="brand-text">
+          <div class="brand-title">MEDIA VAULT</div>
+          <div class="brand-sub">Локальное хранилище</div>
+        </div>
+      </a>
+      <nav id="sidebar-nav"></nav>
+      <div class="sidebar-footer">
+        <div class="storage-pill" id="storage-pill">
+          <span class="dot-live" aria-hidden="true"></span>
+          <span>IndexedDB · локально</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <a href="#/" class="mobile-brand" aria-label="На главную">
+          <img src="./icon.svg" alt="">
+          <span>MEDIA VAULT</span>
+        </a>
+
+        <button type="button" class="search-trigger" id="btn-global-search" aria-label="Глобальный поиск">
+          <span id="icon-top-search"></span>
+          <span>Поиск по медиатеке и каталогам…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn-icon" id="btn-spoiler-toggle" title="Защита от спойлеров" aria-label="Переключить защиту от спойлеров" aria-pressed="true"></button>
+          <button type="button" class="btn btn-primary" id="btn-quick-add" aria-label="Добавить произведение">
+            <span id="icon-top-plus"></span>
+            <span class="btn-add-label">Добавить</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content" id="app-content" tabindex="-1">
+        <noscript>
+          <div class="callout callout-warn">Для работы MEDIA VAULT необходим включённый JavaScript.</div>
+        </noscript>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация"></nav>
+
+  <!-- Modal Container -->
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+    <div class="modal" id="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title"></h2>
+        <button type="button" class="btn-icon" id="modal-close" aria-label="Закрыть окно"></button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- Hidden File Input for JSON Restore -->
+  <input type="file" id="hidden-import-input" accept=".json,application/json" class="sr-only">
+
+  <!-- Scripts (classic order works both on GitHub Pages HTTPS and local file://) -->
+  <script src="./seed-fallback.js" defer></script>
+  <script src="./utils.js" defer></script>
+  <script src="./icons.js" defer></script>
+  <script src="./db.js" defer></script>
+  <script src="./providers.js" defer></script>
+  <script src="./charts.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
